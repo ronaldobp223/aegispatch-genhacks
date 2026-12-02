@@ -1,0 +1,51 @@
+{
+  "profile": {
+    "origin": "https://dashboard.example.com",
+    "budgetKb": 100
+  },
+  "patchSha256": "f8e4cad4111edfefd33655302baab2c64de91e88f004078ca8142b7fc1b54fcf",
+  "checks": [
+    {
+      "label": "Health endpoint",
+      "request": "GET /health",
+      "status": 200,
+      "before": 200,
+      "after": 200
+    },
+    {
+      "label": "List starter notes",
+      "request": "GET /notes",
+      "status": 200,
+      "before": 200,
+      "after": 200
+    },
+    {
+      "label": "Create a note from the allowed dashboard",
+      "request": "POST /notes",
+      "status": 201,
+      "before": 201,
+      "after": 201
+    },
+    {
+      "label": "Read back the new note",
+      "request": "GET /notes",
+      "status": 200,
+      "before": 200,
+      "after": 200
+    },
+    {
+      "label": "Serve a public static asset",
+      "request": "GET /assets/welcome.txt",
+      "status": 200,
+      "before": 200,
+      "after": 200
+    },
+    {
+      "label": "Mounted assets route",
+      "request": "GET /assets/status",
+      "status": 200,
+      "before": 200,
+      "after": 200
+    }
+  ]
+}

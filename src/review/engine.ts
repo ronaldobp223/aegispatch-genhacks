@@ -1,10 +1,11 @@
 import { createTwoFilesPatch } from 'diff';
 import ts from 'typescript';
-import { sourceLimit, type Finding, type Receipt, type ReviewRequest, type ReviewResult, type Rule } from './model.js';
+import { defaultBudget, sourceLimit, type Finding, type Receipt, type ReviewRequest, type ReviewResult, type Rule } from './model.js';
 
 interface Edit {
   start: number;
   end: number;
+  replacement: string;
   finding: Finding;
 }
 
@@ -29,7 +30,7 @@ function parse(source: string, filename: string) {
   return { file, checker: program.getTypeChecker() };
 }
 
-function readOrigin(value: string) {
+export function readOrigin(value: string) {
   try {
     const url = new URL(value.trim());
     if (/^https?:/.test(url.protocol) && !url.username && !url.password && url.href === `${url.origin}/`) return url.origin;
@@ -37,6 +38,13 @@ function readOrigin(value: string) {
     // The common error below also covers invalid URLs.
   }
   throw new Error('Enter an HTTP or HTTPS origin, such as https://dashboard.example.com.');
+}
+
+export function readBudget(value: number) {
+  if (!Number.isInteger(value) || value < 16 || value > 1024) {
+    throw new Error('Choose a JSON budget from 16 to 1024 KB.');
+  }
+  return value;
 }
 
 function properties(node: ts.Expression | undefined) {
@@ -62,7 +70,7 @@ function byteCount(node: ts.Expression) {
 
 const routeMethods = new Set(['get', 'post', 'put', 'delete', 'patch', 'head', 'options', 'all', 'route']);
 
-function inspect(source: string, filename: string, origin: string) {
+function inspect(source: string, filename: string, origin: string, budgetKb: number) {
   const { file, checker } = parse(source, filename);
   const lookup = (node: ts.Node) => checker.getSymbolAtLocation(node);
   const expressImports = new Set<ts.Symbol>();
@@ -71,7 +79,10 @@ function inspect(source: string, filename: string, origin: string) {
   const routes: string[] = [];
   const edits: Edit[] = [];
   let inspected = 0;
-  let unresolved = 0;
+  const manual: ReviewResult['manual'] = [];
+  const flagManual = (rule: Rule, node: ts.Node) => {
+    manual.push({ rule, line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1 });
+  };
 
   for (const statement of file.statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
@@ -98,7 +109,7 @@ function inspect(source: string, filename: string, origin: string) {
     const end = node?.getEnd() ?? start;
     const location = file.getLineAndCharacterOfPosition(start);
     edits.push({
-      start, end,
+      start, end, replacement: after,
       finding: {
         id: `${rule}:${start}`, rule, line: location.line + 1, column: location.character + 1,
         before: node?.getText(file) ?? call.getText(file),
@@ -125,14 +136,14 @@ function inspect(source: string, filename: string, origin: string) {
       if (middleware.arguments.length === 0 && source[middleware.getEnd() - 1] === ')') {
         propose('cors-origin', middleware, undefined, `{ origin: ${literal} }`);
       } else if (middleware.arguments.length !== 1 || !option) {
-        unresolved++;
+        flagManual('cors-origin', middleware);
       } else if (allowed === undefined) {
         // A missing origin uses the package default. Leave existing options for manual review.
-        unresolved++;
+        flagManual('cors-origin', middleware);
       } else if (ts.isStringLiteral(allowed) && allowed.text === '*') {
         propose('cors-origin', middleware, allowed, literal);
       } else if (!ts.isStringLiteral(allowed) && allowed.kind !== ts.SyntaxKind.FalseKeyword) {
-        unresolved++;
+        flagManual('cors-origin', middleware);
       }
       continue;
     }
@@ -140,14 +151,19 @@ function inspect(source: string, filename: string, origin: string) {
     const { name } = factory;
     if (name.text === 'json') {
       inspected++;
-      if (middleware.arguments.length === 0) continue;
+      if (middleware.arguments.length === 0) {
+        if (budgetKb < defaultBudget) propose('json-limit', middleware, undefined, `{ limit: '${budgetKb}kb' }`);
+        continue;
+      }
       const option = properties(middleware.arguments[0]);
       const limit = option?.get('limit');
       const bytes = limit && byteCount(limit);
       if (middleware.arguments.length !== 1 || !option || (limit && bytes === undefined)) {
-        unresolved++;
-      } else if (limit && bytes !== undefined && bytes > 100 * 1024) {
-        propose('json-limit', middleware, limit, ts.isNumericLiteral(limit) ? '102400' : "'100kb'");
+        flagManual('json-limit', middleware);
+      } else if (limit && bytes !== undefined && bytes > budgetKb * 1024) {
+        propose('json-limit', middleware, limit, ts.isNumericLiteral(limit) ? String(budgetKb * 1024) : `'${budgetKb}kb'`);
+      } else if (!limit && budgetKb < defaultBudget) {
+        flagManual('json-limit', middleware);
       }
     }
     if (name.text === 'static') {
@@ -156,16 +172,18 @@ function inspect(source: string, filename: string, origin: string) {
       const option = properties(middleware.arguments[1]);
       const dotfiles = option?.get('dotfiles');
       if (middleware.arguments.length !== 2 || !option) {
-        unresolved++;
+        flagManual('static-dotfiles', middleware);
       } else if (dotfiles && ts.isStringLiteral(dotfiles) && dotfiles.text === 'allow') {
         propose('static-dotfiles', middleware, dotfiles, "'ignore'");
       } else if (dotfiles && (!ts.isStringLiteral(dotfiles) || !['deny', 'ignore'].includes(dotfiles.text))) {
-        unresolved++;
+        flagManual('static-dotfiles', middleware);
       }
     }
   }
 
-  const result: ReviewResult = { findings: edits.map((edit) => edit.finding), inspected, unresolved, appCount: apps.size, routeCount: routes.length };
+  const result: ReviewResult = {
+    findings: edits.map((edit) => edit.finding), inspected, unresolved: manual.length, manual, routeCount: routes.length,
+  };
   return { result, edits, routes };
 }
 
@@ -174,18 +192,18 @@ export function review(request: ReviewRequest): { result: ReviewResult; receipt?
   if (!source.trim()) throw new Error('Paste the JavaScript or TypeScript source you want to review.');
   if (source.length > sourceLimit) throw new Error('Use a source file with 100,000 characters or fewer.');
   const origin = readOrigin(request.origin);
-  const baseline = inspect(source, filename, origin);
+  const budgetKb = readBudget(request.budgetKb ?? defaultBudget);
+  const baseline = inspect(source, filename, origin, budgetKb);
   if (!selected?.length) return { result: baseline.result };
   const ids = new Set(selected);
   const edits = baseline.edits.filter((edit) => ids.has(edit.finding.id));
   if (edits.length !== ids.size) throw new Error('The source changed. Review it again before verifying fixes.');
 
   let patched = source;
-  for (const { start, end, finding } of [...edits].reverse()) {
-    const replacement = start === end ? `{ origin: ${JSON.stringify(origin)} }` : finding.after;
+  for (const { start, end, replacement } of [...edits].reverse()) {
     patched = patched.slice(0, start) + replacement + patched.slice(end);
   }
-  const rerun = inspect(patched, filename, origin);
+  const rerun = inspect(patched, filename, origin, budgetKb);
   const rulesRechecked = rerun.result.findings.length === baseline.result.findings.length - edits.length &&
     rerun.result.inspected === baseline.result.inspected &&
     rerun.result.unresolved === baseline.result.unresolved;

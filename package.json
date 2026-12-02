@@ -1,6 +1,6 @@
 {
   "name": "aegispatch",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Browser-based Express configuration review with verifiable patches.",
   "private": true,
   "type": "module",
@@ -9,7 +9,8 @@
     "build": "vite build",
     "start": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/review.test.ts"
+    "test": "tsx --test tests/review.test.ts tests/workspace.test.ts",
+    "test:contracts": "tsx scripts/verify-workshop.ts"
   },
   "dependencies": {
     "diff": "^7.0.0",
@@ -24,6 +25,8 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
     "tsx": "^4.19.3",
     "vite": "^6.1.1"
   }

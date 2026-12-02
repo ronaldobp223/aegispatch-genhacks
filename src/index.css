@@ -168,6 +168,75 @@ main { width: min(100%, 1312px); margin-inline: auto; padding: 39px clamp(22px, 
 .checks svg { color: var(--accent); }
 .checks p { margin-top: 3px; }
 
+.intro { margin-bottom: 21px; }
+.intro h1 { font-size: clamp(42px, 4.6vw, 68px); }
+.review-bar { justify-content: flex-start; }
+.review-bar .budget { flex: 0 1 129px; }
+.review-bar .button { margin-left: auto; }
+.overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 15px;
+  background: #141b19;
+  border: 1px solid #3b4b41;
+  border-radius: 10px;
+}
+.overview > div { padding: 12px 15px; }
+.overview > div + div { border-left: 1px solid #3b4b41; }
+.overview dt { color: var(--muted); font-size: 12px; line-height: 1.2; }
+.overview dd { margin: 3px 0 0; color: var(--accent); font: 600 20px/1.3 var(--mono); }
+.workspace-action, .file-list, .import-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.workspace-action { justify-content: space-between; margin-bottom: 9px; }
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  gap: 7px;
+  padding: 6px 10px;
+  background: #161d21;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.file-chip[aria-pressed="true"], .file-chip:hover { border-color: #60755d; color: var(--text); background: #253029; }
+.file-chip span, .file-title { overflow-wrap: anywhere; }
+.file-chip small { color: var(--accent); padding: 2px 5px; border-radius: 4px; background: #223b29; }
+.upload-button { position: relative; cursor: pointer; }
+.upload-button:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.upload-button:has(input:disabled) { opacity: .55; cursor: default; }
+.upload-button input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: inherit; }
+.editor-footer { min-height: 45px; padding-block: 0; }
+.text-button { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 4px; background: transparent; border: 0; color: var(--accent); }
+.text-button:hover { color: var(--text); }
+.verified-label { color: var(--accent) !important; }
+.manual-item {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  min-height: 51px;
+  background: #2e2922;
+  border: 1px solid #66533a;
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+.manual-item:hover { background: #413729; }
+.manual-item span { color: #f5cb8f; font: 11px var(--mono); }
+.manual-item strong { font-size: 13px; }
+.receipt-scope { margin-top: 10px; }
+.contract { border-top: 1px solid #425546; padding-top: 15px; margin-top: 17px; }
+.contract .section-heading { flex-wrap: nowrap; }
+.contract .section-heading h2 { font-size: 16px; }
+.contract-score { margin-left: auto; color: var(--accent); font: 600 12px var(--mono); white-space: nowrap; }
+.contract table { margin-top: 12px; border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
+.contract th, .contract td { padding: 8px 9px; border-bottom: 1px solid #3b4b41; }
+.contract thead { color: var(--muted); }
+.contract tbody th code { display: block; margin-top: 3px; color: var(--muted); font: 11px var(--mono); }
+.contract tbody td { font: 12px var(--mono); white-space: nowrap; }
+.contract tbody td:last-child { color: var(--accent); }
+.contract tbody td svg { vertical-align: middle; }
+
 @media (max-width: 1070px) {
   .layout { grid-template-columns: 185px minmax(0, 1fr); }
   .sidebar { padding-inline: 12px; }
@@ -197,7 +266,14 @@ main { width: min(100%, 1312px); margin-inline: auto; padding: 39px clamp(22px, 
   .case small { font-size: 11px; }
   main { padding-inline: 14px; }
   .review-bar { align-items: stretch; flex-direction: column; }
+  .review-bar .budget { flex: auto; }
+  .review-bar .button { margin-left: 0; }
   .input-group { max-width: unset; }
+  .overview { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .overview > div:nth-child(3) { border-left: 0; }
+  .overview > div:nth-child(n+3) { border-top: 1px solid #3b4b41; }
+  .contract .section-heading { flex-wrap: wrap; }
+  .contract-score { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }

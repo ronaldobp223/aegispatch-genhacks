@@ -1,10 +1,10 @@
-import { review } from './engine.js';
-import type { ReviewMessage, ReviewRequest } from './model.js';
+import { reviewWorkspace } from './workspace.js';
+import type { ReviewMessage, WorkspaceRequest } from './model.js';
 
-self.addEventListener('message', (event: MessageEvent<ReviewRequest>) => {
+self.addEventListener('message', (event: MessageEvent<WorkspaceRequest>) => {
   let output: ReviewMessage;
   try {
-    output = review(event.data);
+    output = { review: reviewWorkspace(event.data) };
   } catch (error) {
     output = { error: error instanceof Error ? error.message : String(error) };
   }

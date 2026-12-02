@@ -6,3 +6,5 @@ dist-server/
 *.log
 .DS_Store
 Thumbs.db
+submission/
+examples/workshop-notes/.contract-*/

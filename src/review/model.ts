@@ -1,5 +1,8 @@
 export const defaultOrigin = 'https://dashboard.example.com';
 export const sourceLimit = 100_000;
+export const defaultBudget = 100;
+export const workspaceFileLimit = 20;
+export const workspaceSourceLimit = 600_000;
 
 export type Rule = 'cors-origin' | 'json-limit' | 'static-dotfiles';
 
@@ -11,7 +14,7 @@ export const rules: Record<Rule, { title: string; detail: string; label: string 
   },
   'json-limit': {
     title: 'Oversized JSON body limit',
-    detail: 'Use the 100 KB review profile to keep body parsing within its intended budget.',
+    detail: 'Cap JSON body parsing at the limit in this release profile.',
     label: 'JSON size',
   },
   'static-dotfiles': {
@@ -34,7 +37,7 @@ export interface ReviewResult {
   findings: Finding[];
   inspected: number;
   unresolved: number;
-  appCount: number;
+  manual: Array<{ rule: Rule; line: number }>;
   routeCount: number;
 }
 
@@ -52,7 +55,30 @@ export interface ReviewRequest {
   source: string;
   filename: string;
   origin: string;
+  budgetKb?: number;
   selected?: string[];
 }
 
-export type ReviewMessage = { result: ReviewResult; receipt?: Receipt } | { error: string };
+export interface SourceFile {
+  filename: string;
+  source: string;
+}
+
+export interface WorkspaceRequest {
+  files: SourceFile[];
+  origin: string;
+  budgetKb: number;
+  selected?: Record<string, string[]>;
+}
+
+export type FileReview =
+  | { filename: string; result: ReviewResult; receipt?: Receipt }
+  | { filename: string; error: string };
+
+export interface WorkspaceReview {
+  files: FileReview[];
+  origin: string;
+  budgetKb: number;
+}
+
+export type ReviewMessage = { review: WorkspaceReview } | { error: string };

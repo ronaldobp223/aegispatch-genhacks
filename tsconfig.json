@@ -8,6 +8,7 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
@@ -15,5 +16,5 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["src/main.tsx", "src/review", "tests/review.test.ts"]
+  "include": ["src/main.tsx", "src/vite-env.d.ts", "src/review", "tests/review.test.ts", "tests/workspace.test.ts", "scripts"]
 }

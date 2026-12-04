@@ -7,6 +7,7 @@ const notes = [{ id: 1, title: 'Review release checklist' }];
 
 app.use(cors({ origin: '*' }));
 app.use(express.json({ limit: '8mb' }));
+app.use(express.urlencoded({ extended: true, limit: '8mb' }));
 app.use('/assets', assetApp);
 
 app.get('/health', (_request, response) => {

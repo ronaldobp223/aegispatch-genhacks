@@ -3,7 +3,33 @@
     "origin": "https://dashboard.example.com",
     "budgetKb": 100
   },
-  "patchSha256": "f8e4cad4111edfefd33655302baab2c64de91e88f004078ca8142b7fc1b54fcf",
+  "patchSha256": "1003a269c12ca029607e913999e06504e8e1b8e4ba9b8b1ec92fc6ee3fd22f87",
+  "securityChecks": [
+    {
+      "label": "Untrusted cross-origin read",
+      "request": "GET /notes (Origin: https://untrusted.example)",
+      "before": "ACAO: * (open)",
+      "after": "Locked to https://dashboard.example.com"
+    },
+    {
+      "label": "Oversized JSON body (140 KB)",
+      "request": "POST /notes (application/json)",
+      "before": "400 parsed",
+      "after": "413 rejected"
+    },
+    {
+      "label": "Oversized form body (140 KB)",
+      "request": "POST /notes (x-www-form-urlencoded)",
+      "before": "400 parsed",
+      "after": "413 rejected"
+    },
+    {
+      "label": "Hidden dotfile exposure probe",
+      "request": "GET /assets/.env.example",
+      "before": "200 exposed",
+      "after": "404 hidden"
+    }
+  ],
   "checks": [
     {
       "label": "Health endpoint",
@@ -20,18 +46,18 @@
       "after": 200
     },
     {
-      "label": "Create a note from the allowed dashboard",
+      "label": "Create a note via JSON from dashboard",
       "request": "POST /notes",
       "status": 201,
       "before": 201,
       "after": 201
     },
     {
-      "label": "Read back the new note",
-      "request": "GET /notes",
-      "status": 200,
-      "before": 200,
-      "after": 200
+      "label": "Create a note via HTML form",
+      "request": "POST /notes",
+      "status": 201,
+      "before": 201,
+      "after": 201
     },
     {
       "label": "Serve a public static asset",
@@ -41,7 +67,7 @@
       "after": 200
     },
     {
-      "label": "Mounted assets route",
+      "label": "Mounted assets status route",
       "request": "GET /assets/status",
       "status": 200,
       "before": 200,

@@ -1,15 +1,20 @@
 {
   "name": "aegispatch",
-  "version": "2.0.0",
-  "description": "Browser-based Express configuration review with verifiable patches.",
+  "version": "2.1.0",
+  "description": "Browser-native & CLI Express security configuration review with AST-verified, proof-carrying patches.",
+  "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "start": "vite preview",
+    "review": "tsx scripts/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/review.test.ts tests/workspace.test.ts",
+    "test": "tsx --test tests/review.test.ts tests/workspace.test.ts tests/cli.test.ts",
     "test:contracts": "tsx scripts/verify-workshop.ts"
   },
   "dependencies": {

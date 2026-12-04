@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run review -- examples/workshop-notes --verify-all --fail-on-findings
       - run: npm run test:contracts
       - run: npm run build
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

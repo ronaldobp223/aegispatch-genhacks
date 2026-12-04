@@ -22,9 +22,31 @@ app.post('/notes', (req, res) => {
 });
 `,
   },
+  legacyRouter: {
+    title: 'Legacy Router (CJS)',
+    caption: 'CommonJS, session & manual check',
+    filename: 'routes/portal.cjs',
+    source: `const express = require('express');
+const cors = require('cors');
+const session = require('express-session');
+
+const router = express.Router();
+
+router.use('/portal', cors({ origin: true, credentials: true }));
+router.use(session({ secret: process.env.SESSION_SECRET, cookie: { httpOnly: false, sameSite: 'lax' } }));
+router.use(express.urlencoded({ extended: true, limit: '12mb' }));
+router.use('/downloads', express.static('exports', { dotfiles: process.env.DOTFILE_POLICY }));
+
+router.post('/portal/login', (req, res) => {
+  res.json({ user: req.body.username });
+});
+
+module.exports = router;
+`,
+  },
   configured: {
     title: 'Configured API',
-    caption: 'Compare explicit defaults',
+    caption: 'Clean baseline (try 64 KB budget)',
     filename: 'configured.ts',
     source: `import express from 'express';
 import cors from 'cors';
@@ -33,6 +55,7 @@ const app = express();
 
 app.use(cors({ origin: 'https://dashboard.example.com' }));
 app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(express.static('public', { dotfiles: 'ignore' }));
 
 app.get('/health', (_req, res) => {

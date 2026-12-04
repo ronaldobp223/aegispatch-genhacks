@@ -2,6 +2,8 @@
 
 **Review the patch. Keep the proof.**
 
+**[Try Live in Browser](https://ronaldobp223.github.io/aegispatch-genhacks/)** · **[Source Repository](https://github.com/ronaldobp223/aegispatch-genhacks)**
+
 AegisPatch is a zero-backend browser workspace and Node.js CLI that audits Express releases for high-impact middleware misconfigurations, synthesizes deterministic AST edits, re-verifies the patched source, and exports **proof-carrying patches** (unified git diff, SHA-256 JSON receipt, SARIF 2.1.0 report, and PR review brief).
 
 In the browser, the TypeScript compiler and symbol binder run inside an isolated **Web Worker**—proprietary source files never leave your device.

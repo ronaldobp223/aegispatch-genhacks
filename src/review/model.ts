@@ -39,7 +39,7 @@ export const rules: Record<Rule, RuleInfo> = {
   },
   'static-dotfiles': {
     title: 'Static dotfiles allowed',
-    detail: 'Configure express.static() to ignore hidden dotfiles such as .env templates and repository metadata.',
+    detail: 'Configure express.static() to ignore hidden dotfiles in public asset directories.',
     label: 'Static dotfiles',
     cwe: 'CWE-538',
   },

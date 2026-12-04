@@ -68,10 +68,10 @@ async function smoke(appPath: string, mode: 'before' | 'after') {
   }
 
   try {
-    // 1. Security boundary probes
-    const untrustedOrigin = 'https://untrusted.example';
+    // 1. Release configuration policy checks
+    const otherOrigin = 'https://other.example';
     const corsProbe = await fetch(`${base}/notes`, {
-      headers: { Origin: untrustedOrigin },
+      headers: { Origin: otherOrigin },
       signal: AbortSignal.timeout(5000),
     });
     const acao = corsProbe.headers.get('access-control-allow-origin') ?? 'none';
@@ -98,7 +98,7 @@ async function smoke(appPath: string, mode: 'before' | 'after') {
     });
     assert.equal(formProbe.status, mode === 'before' ? 400 : 413);
 
-    const dotfileProbe = await fetch(`${base}/assets/.env.example`, {
+    const dotfileProbe = await fetch(`${base}/assets/.dotfile-sample`, {
       signal: AbortSignal.timeout(5000),
     });
     assert.equal(dotfileProbe.status, mode === 'before' ? 200 : 404);
@@ -133,7 +133,7 @@ async function smoke(appPath: string, mode: 'before' | 'after') {
     assert.deepEqual(await status.json(), { staticFiles: 'ready' });
 
     const security: SecurityOutcome = {
-      corsUntrusted: acao === '*' ? 'ACAO: * (open)' : `Locked to ${acao}`,
+      corsUntrusted: acao === '*' ? 'ACAO: *' : defaultOrigin,
       oversizedJsonStatus: jsonProbe.status,
       oversizedFormStatus: formProbe.status,
       dotfileStatus: dotfileProbe.status,
@@ -167,28 +167,28 @@ try {
 
   const securityChecks = [
     {
-      label: 'Untrusted cross-origin read',
-      request: 'GET /notes (Origin: https://untrusted.example)',
+      label: 'CORS origin header policy',
+      request: 'cors({ origin })',
       before: before.security.corsUntrusted,
       after: after.security.corsUntrusted,
     },
     {
-      label: 'Oversized JSON body (140 KB)',
-      request: 'POST /notes (application/json)',
-      before: `${before.security.oversizedJsonStatus} parsed`,
-      after: `${after.security.oversizedJsonStatus} rejected`,
+      label: 'JSON parser budget (100 KB)',
+      request: 'express.json({ limit })',
+      before: `${before.security.oversizedJsonStatus} (8 MB default)`,
+      after: `${after.security.oversizedJsonStatus} capped`,
     },
     {
-      label: 'Oversized form body (140 KB)',
-      request: 'POST /notes (x-www-form-urlencoded)',
-      before: `${before.security.oversizedFormStatus} parsed`,
-      after: `${after.security.oversizedFormStatus} rejected`,
+      label: 'Form parser budget (100 KB)',
+      request: 'express.urlencoded({ limit })',
+      before: `${before.security.oversizedFormStatus} (8 MB default)`,
+      after: `${after.security.oversizedFormStatus} capped`,
     },
     {
-      label: 'Hidden dotfile exposure probe',
-      request: 'GET /assets/.env.example',
-      before: `${before.security.dotfileStatus} exposed`,
-      after: `${after.security.dotfileStatus} hidden`,
+      label: 'Static dotfiles ignore policy',
+      request: 'express.static({ dotfiles })',
+      before: `${before.security.dotfileStatus} served`,
+      after: `${after.security.dotfileStatus} ignored`,
     },
   ];
 

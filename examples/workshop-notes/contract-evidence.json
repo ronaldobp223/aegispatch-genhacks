@@ -6,28 +6,28 @@
   "patchSha256": "1003a269c12ca029607e913999e06504e8e1b8e4ba9b8b1ec92fc6ee3fd22f87",
   "securityChecks": [
     {
-      "label": "Untrusted cross-origin read",
-      "request": "GET /notes (Origin: https://untrusted.example)",
-      "before": "ACAO: * (open)",
-      "after": "Locked to https://dashboard.example.com"
+      "label": "CORS origin header policy",
+      "request": "cors({ origin })",
+      "before": "ACAO: *",
+      "after": "https://dashboard.example.com"
     },
     {
-      "label": "Oversized JSON body (140 KB)",
-      "request": "POST /notes (application/json)",
-      "before": "400 parsed",
-      "after": "413 rejected"
+      "label": "JSON parser budget (100 KB)",
+      "request": "express.json({ limit })",
+      "before": "400 (8 MB default)",
+      "after": "413 capped"
     },
     {
-      "label": "Oversized form body (140 KB)",
-      "request": "POST /notes (x-www-form-urlencoded)",
-      "before": "400 parsed",
-      "after": "413 rejected"
+      "label": "Form parser budget (100 KB)",
+      "request": "express.urlencoded({ limit })",
+      "before": "400 (8 MB default)",
+      "after": "413 capped"
     },
     {
-      "label": "Hidden dotfile exposure probe",
-      "request": "GET /assets/.env.example",
-      "before": "200 exposed",
-      "after": "404 hidden"
+      "label": "Static dotfiles ignore policy",
+      "request": "express.static({ dotfiles })",
+      "before": "200 served",
+      "after": "404 ignored"
     }
   ],
   "checks": [

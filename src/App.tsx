@@ -174,14 +174,14 @@ function ContractEvidence({ patchSha256 }: { patchSha256: string }) {
       <div className="contract-grid">
         <div className="contract-block">
           <h3 className="contract-subtitle">
-            <ShieldAlert size={15} aria-hidden="true" /> Security boundaries enforced ({evidence.securityChecks.length}/
+            <ShieldAlert size={15} aria-hidden="true" /> Policy limits verified ({evidence.securityChecks.length}/
             {evidence.securityChecks.length})
           </h3>
           <table>
             <thead>
               <tr>
-                <th scope="col">Adversarial probe</th>
-                <th scope="col">Unpatched</th>
+                <th scope="col">Configuration rule</th>
+                <th scope="col">Default</th>
                 <th scope="col">Patched</th>
               </tr>
             </thead>

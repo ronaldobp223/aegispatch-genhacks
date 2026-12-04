@@ -21,7 +21,7 @@ flowchart LR
 - **Privacy-first in-browser AST engine:** Resolves real `express`, `cors`, `express-session`, and `cookie-session` bindings across ES Modules (`import`) and CommonJS (`require()`), `express.Router()` instances, and path-mounted middleware (`app.use('/api', ...)`), ignoring shadowed local helpers.
 - **Selective, re-verified patching:** Choose exactly which fixes fit your deployment profile (`Allowed dashboard origin` and `Body budget KB`). AegisPatch applies edits by AST byte offset, re-parses the updated code, repeats every rule, and verifies that recognized route declarations remain byte-for-byte unchanged.
 - **Honest human & coding-agent boundaries:** Dynamic runtime expressions (such as `process.env.CORS_ORIGIN` or object spreads) are never rewritten blindly—they are isolated with exact `file:line` references in the UI, SARIF 2.1.0 report, and Markdown PR brief.
-- **Live HTTP security & regression proof:** The checked-in `Workshop Notes` Express app verifies **10/10 live localhost HTTP contracts** against the exact SHA-256-matched multi-file patch—proving **4/4 adversarial probes blocked** and **6/6 legitimate user flows preserved**.
+- **Live HTTP policy & regression proof:** The checked-in `Workshop Notes` Express app verifies **10/10 localhost HTTP contracts** against the exact SHA-256-matched multi-file patch—confirming **4/4 policy limits enforced** and **6/6 legitimate user flows preserved**.
 
 ## Supported Security Rules
 
@@ -74,7 +74,7 @@ npm run test:contracts
 npm run build
 ```
 
-`npm run test:contracts` boots both the unpatched and patched `Workshop Notes` Express servers on ephemeral `127.0.0.1` ports, applies the generated unified diff (`aegispatch.patch`), asserts **4/4 security boundaries** (`ACAO: *` locked to dashboard origin, 140 KB JSON/form bodies rejected with `413`, and `/assets/.env.example` hidden with `404`), asserts **6/6 normal application routes**, and verifies the `SHA-256` digest displayed in the UI.
+`npm run test:contracts` boots both the original and patched `Workshop Notes` Express servers on ephemeral `127.0.0.1` ports, applies the generated unified diff (`aegispatch.patch`), verifies **4/4 middleware policy limits** (CORS allowlist header, 100 KB JSON and form parser caps, and static dotfile ignore policy), verifies **6/6 normal application routes**, and checks the `SHA-256` digest displayed in the UI.
 
 ## License
 
